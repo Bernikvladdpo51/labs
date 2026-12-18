@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: study
+      POSTGRES_USER: userdb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "userdb", "-d", "study"]
+      interval: 3s
+      retries: 25
+    networks: [Bernik]
+  templates:
+    image: alpine:latest
+    volumes:
+      - ./templates:/src:ro
+      - templates_vol:/out
+    command: sh -c 'cp /src/*.html /out/'
+    networks: [Bernik]
+  web:
+    image: ${WEB_IMAGE:-bernikvladdpo51/bread-house:3.0}
+    depends_on:
+      db: {condition: service_healthy}
+      templates: {condition: service_completed_successfully}
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      LOG_FILE_PATH: /var/log/django/requests.log
+    volumes:
+      - ../LAB2/project:/app:ro
+      - ./logs:/var/log/django
+      - templates_vol:/app/myapp/templates
+    networks:
+      Bernik: {ipv4_address: 10.20.4.5}
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py runserver 0.0.0.0:8000 --noreload"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+        "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/myapp/')"]
+      interval: 4s
+      retries: 20
+volumes:
+  pgdata: {}
+  templates_vol: {}
+networks:
+  Bernik:
+    name: Bernik
+    ipam:
+      config:
+        - subnet: 10.20.4.0/24
+          gateway: 10.20.4.1

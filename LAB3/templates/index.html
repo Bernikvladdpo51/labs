@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Производственные задания</title>
+</head>
+<body>
+    <h1>Производственные задания ООО «Хлебный дом»</h1>
+
+    <a href="{% url 'add_task' %}">Добавить задание</a>
+
+    <table border="1">
+        <tr>
+            <th>Продукция</th>
+            <th>План</th>
+            <th>Факт</th>
+            <th>Отклонение</th>
+            <th>Выполнение, %</th>
+        </tr>
+
+        {% for task in tasks %}
+        <tr>
+            <td>{{ task.product_name }}</td>
+            <td>{{ task.planned_quantity }}</td>
+            <td>{{ task.actual_quantity }}</td>
+            <td>{{ task.difference }}</td>
+            <td>{{ task.completion_percent }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5">Производственные задания отсутствуют</td>
+        </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

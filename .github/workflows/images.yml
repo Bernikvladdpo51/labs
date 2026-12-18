@@ -1,0 +1,26 @@
+name: Check Docker Hub tags
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  compose:
+    strategy:
+      fail-fast: false
+      matrix:
+        lab: [LAB2, LAB3]
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run published image
+        working-directory: ${{ matrix.lab }}
+        run: |
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)" > .env
+          echo "DJANGO_SECRET_KEY=$(openssl rand -hex 36)" >> .env
+          docker compose up -d --wait --wait-timeout 160
+          docker compose ps
+          docker compose exec -T web python manage.py test myapp -v 2
+          curl -fsS http://127.0.0.1:8000/myapp/ | grep 'Производственные задания'
+      - if: failure()
+        working-directory: ${{ matrix.lab }}
+        run: docker compose logs --tail 20 web

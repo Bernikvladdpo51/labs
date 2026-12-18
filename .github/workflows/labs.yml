@@ -1,0 +1,32 @@
+name: Bread House
+on:
+  push:
+    branches: [main]
+    paths: ['LAB2/project/**', 'LAB3/**', '.github/workflows/labs.yml']
+  workflow_dispatch:
+    inputs:
+      negative:
+        description: 'Проверить ошибочный URL'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Django
+        run: docker build -t bread-ci:local LAB2/project
+      - name: Deploy and test
+        env:
+          WEB_IMAGE: bread-ci:local
+          CHECK_PATH: ${{ inputs.negative && '/missing/' || '/myapp/' }}
+        run: sh LAB3/check.sh
+      - name: Diagnostics
+        if: failure()
+        run: docker compose -f LAB3/docker-compose.yaml logs --tail 20 web
+      - name: Stop temporary environment
+        if: always()
+        run: docker compose -f LAB3/docker-compose.yaml down
