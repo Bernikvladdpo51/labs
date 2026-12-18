@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_DB: study
+      POSTGRES_USER: userdb
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "userdb", "-d", "study"]
+      interval: 3s
+      retries: 25
+  web:
+    image: ${WEB_IMAGE:-bernikvladdpo51/bread-house:1.0}
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      LOG_FILE_PATH: /var/log/django/requests.log
+    volumes:
+      - ./project:/app:ro
+    command: >
+      sh -c "python manage.py migrate --noinput &&
+      python manage.py runserver 0.0.0.0:8000 --noreload"
+    healthcheck:
+      test: ["CMD", "python", "-c",
+        "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/myapp/')"]
+      interval: 4s
+      retries: 20
+volumes:
+  pgdata: {}
