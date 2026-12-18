@@ -1,0 +1,10 @@
+{
+  "html_url": "https://github.com/Bernikvladdpo51/labs/actions/runs/50316193815/job/155206799580",
+  "name": "compose (LAB3)",
+  "status": "completed",
+  "conclusion": "success",
+  "runner_name": "GitHub Actions 1000000008",
+  "labels": [
+    "ubuntu-latest"
+  ]
+}

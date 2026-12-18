@@ -1,0 +1,8 @@
+2026-12-18T14:31:46.9571803Z Current runner version: '2.338.2'
+2026-12-18T14:31:46.9596814Z Hosted Compute Agent
+2026-12-18T14:31:46.9605904Z Image: ubuntu-26.04
+2026-12-18T14:32:12.5176486Z test_create (myapp.tests.ProductionTests.test_create) ... ok
+2026-12-18T14:32:12.5196024Z test_empty (myapp.tests.ProductionTests.test_empty) ... ok
+2026-12-18T14:32:12.5272901Z test_negative (myapp.tests.ProductionTests.test_negative) ... ok
+2026-12-18T14:32:12.5280119Z test_zero (myapp.tests.ProductionTests.test_zero) ... ok
+2026-12-18T14:32:12.5302823Z Ran 4 tests in 0.022s

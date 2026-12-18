@@ -1,0 +1,10 @@
+2026-12-18T14:31:51.0866573Z Current runner version: '2.338.2'
+2026-12-18T14:31:51.0884699Z Hosted Compute Agent
+2026-12-18T14:31:51.0891632Z Image: ubuntu-26.04
+2026-12-18T14:32:31.2684634Z test_create (myapp.tests.ProductionTests.test_create) ... ok
+2026-12-18T14:32:31.2699756Z test_empty (myapp.tests.ProductionTests.test_empty) ... ok
+2026-12-18T14:32:31.2756804Z test_negative (myapp.tests.ProductionTests.test_negative) ... ok
+2026-12-18T14:32:31.2760634Z test_zero (myapp.tests.ProductionTests.test_zero) ... ok
+2026-12-18T14:32:31.2764250Z Ran 4 tests in 0.016s
+2026-12-18T14:32:31.3637541Z curl: (22) The requested URL returned error: 404
+2026-12-18T14:32:31.3655598Z ##[error]Process completed with exit code 1.
